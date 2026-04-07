@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filamentkalkulator for Skaperverksted</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            padding-top: 50px;
+        }
+        .kalkulator-kort { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 350px; 
+        }
+        h2 { 
+            color: #333; 
+            margin-top: 0; 
+            text-align: center;
+        }
+        label { 
+            display: block; 
+            margin-top: 15px; 
+            font-weight: 600; 
+            color: #555;
+            font-size: 0.9em;
+        }
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 8px; 
+            box-sizing: border-box; 
+            border: 2px solid #e1e4e8; 
+            border-radius: 6px; 
+            font-size: 16px;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #0066cc;
+            outline: none;
+        }
+        button { 
+            margin-top: 25px; 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #0066cc; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        button:hover { 
+            background-color: #0052a3; 
+        }
+        .resultat-boks { 
+            margin-top: 25px; 
+            font-size: 1.2em; 
+            color: #155724; 
+            padding: 15px; 
+            background: #d4edda; 
+            border-radius: 6px; 
+            text-align: center; 
+            border: 1px solid #c3e6cb;
+        }
+        .pris-uthevet {
+            font-size: 1.6em;
+            font-weight: bold;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kalkulator-kort">
+        <h2>Filamentkalkulator</h2>
+        
+        <label for="innkjøpspris">Innkjøpspris per rull (1 kg) i NOK:</label>
+        <input type="number" id="innkjøpspris" placeholder="F.eks. 199" step="0.01">
+
+        <label for="mvaStatus">MVA-status på innkjøpet:</label>
+        <select id="mvaStatus">
+            <option value="ink">Pris er inkludert MVA</option>
+            <option value="eks">Pris er eksklusiv MVA</option>
+        </select>
+
+        <button onclick="regnUtPris()">Beregn utsalgspris</button>
+
+        <div class="resultat-boks" id="resultatBoks" style="display: none;">
+            Pris per gram:
+            <span class="pris-uthevet" id="sluttpris"></span>
+        </div>
+    </div>
+
+    <script>
+        function regnUtPris() {
+            // Hent verdier fra input-feltene
+            let pris = parseFloat(document.getElementById('innkjøpspris').value);
+            let mvaStatus = document.getElementById('mvaStatus').value;
+
+            // Sjekk om input er et gyldig tall
+            if (isNaN(pris) || pris <= 0) {
+                alert("Vennligst skriv inn en gyldig sum.");
+                return;
+            }
+
+            // Legg til 25% MVA hvis prisen er lagt inn eksklusiv MVA
+            if (mvaStatus === 'eks') {
+                pris = pris * 1.25;
+            }
+
+            // Algoritmen: (Pris ink MVA * 0.8 * 1.3) / 1000
+            let basePrisPerGram = (pris * 0.8 * 1.3) / 1000;
+
+            // Rund opp til nærmeste 5 øre (0.05 kr)
+            let avrundetPris = Math.ceil(basePrisPerGram / 0.05) * 0.05;
+
+            // Vis resultatet på skjermen (formatert med 2 desimaler)
+            document.getElementById('sluttpris').innerText = avrundetPris.toFixed(2) + " kr";
+            document.getElementById('resultatBoks').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
